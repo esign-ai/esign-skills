@@ -9,6 +9,11 @@ from pathlib import Path
 import sys
 import tempfile
 
+if hasattr(sys.stdout, "reconfigure"):
+    sys.stdout.reconfigure(encoding="utf-8")
+if hasattr(sys.stderr, "reconfigure"):
+    sys.stderr.reconfigure(encoding="utf-8")
+
 
 def fields(value, expected, label):
     if not isinstance(value, dict) or set(value) != set(expected):
@@ -53,7 +58,10 @@ def validate(payload, text):
         for quote in row['quotes']:
             string(quote, 'quotes')
             if quote not in text:
-                raise ValueError(f'第 {index+1} 行未命中连续原文，请核对完整条件；不能静默删行')
+                # 换行风格差异（CRLF/LF）不作为引用失败：按统一 \n 再比对一次
+                norm = lambda s: s.replace('\r\n', '\n').replace('\r', '\n')
+                if norm(quote) not in norm(text):
+                    raise ValueError(f'第 {index+1} 行未命中连续原文，请核对完整条件；不能静默删行')
         if len(set(row['quotes'])) != len(row['quotes']):
             raise ValueError(f'第 {index+1} 行原文依据重复')
         key = (row['field'], row['summary'], tuple(row['quotes']))

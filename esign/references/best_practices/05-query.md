@@ -1,12 +1,12 @@
 # 问答场景
 
-> 能力入口见 [问答能力](../products/query.md)。本文件是场景 recipe 表 + 深挖小节；通用规范（并行、翻页、ID 传递）见 [_common/conventions.md](_common/conventions.md)。recipe 为推荐组合（不吻合时可自行组合）；具体判断、边界与输出仍以能力主体及其引用规则为准。
+> 下表列出常见场景和推荐步骤。按[问答能力](../products/query.md)的要求，结合当前任务选用。并行处理、分页和 ID 传递见[通用规范](_common/conventions.md)。
 
-| Recipe | 行动指南（推荐路线） |
+| 场景 | 推荐步骤 |
 |--------|-------------------|
 | query-file-question | 1. 确定问题与目标：优先使用本轮上传、选中或明确指定的文件；「第二份」「刚才那份」「它」只复用当前会话真实对象映射，指向不明先澄清<br>2. 本地文件：`esign document extract-contract-body --file '<文件的真实可访问路径>'`；已选平台文件：`esign document extract-contract-body --file-key '<真实fileKey>'`<br>3. 读取与问题相关的条款及其条件、例外与文件内部交叉引用；表格保留行列关系、单位与注释<br>4. 对「有没有某种约定」等否定性结论，确认足够全文覆盖；缺页／截断只说明具体不能确认部分<br>5. 按 [回答规则](../products/query/answer-rules.md) 先直接回答，再给必要短引文或条款位置，答完即止 |
-| query-from-process-file | 1. 已明确流程或其中的文件时：`esign sign qa file --process-id '<真实processId>' --format json` 取得流程内允许访问的文件信息<br>2. 按用户问题确定目标合同，多个可能目标让用户选择，不默认第一份或最新一份；本期不自动获取独立附件<br>3. `esign file download --file-key '<真实fileKey>' --output-dir '<本次文件的独立临时目录>'`，每文件独立目录<br>4. 核对本次文件实际可访问；仅有文件列表、标识、下载链接或任务状态不代表已取得正文<br>5. 取得文件后从 query-file-question 第 3 步起同 |
-| query-process-status | 1. 已明确目标流程：`esign sign qa context --process-id '<真实processId>' --format json`<br>2. 按 [回答规则](../products/query/answer-rules.md) 的通用规则与流程证据规则，基于本次实际返回且可见的信息回答状态、参与人、签署及审批节点<br>3. 状态表述为「根据本次获取的流程信息」；仅在实际返回相应时间时引用，不编造更新时间<br>4. 未返回的意见、待办或其他字段只说明缺少信息，不猜测；流程截止时间不能当作正文付款或交付期限<br>5. 仅问流程状态时不下载正文、不要求文件条款或原文 |
+| query-from-process-file | 1. 已明确流程或其中的文件时：`esign contract qa file --process-id '<真实processId>' --format json` 取得流程内允许访问的文件信息<br>2. 按用户问题确定目标合同，多个可能目标让用户选择，不默认第一份或最新一份；不自动获取独立附件<br>3. `esign document extract-contract-body --file-key '<真实fileKey>'` 抽取正文<br>4. 核对 `code == "0"` 且 `data.content` 非空；仅有文件列表、标识或下载链接不代表已取得正文<br>5. 取得正文后从 query-file-question 第 3 步起同 |
+| query-process-status | 1. 已明确目标流程：`esign contract qa context --process-id '<真实processId>' --format json`<br>2. 按 [回答规则](../products/query/answer-rules.md) 的通用规则与流程证据规则，基于本次实际返回且可见的信息回答状态、参与人、签署及审批节点<br>3. 状态表述为「根据本次获取的流程信息」；仅在实际返回相应时间时引用，不编造更新时间<br>4. 未返回的意见、待办或其他字段只说明缺少信息，不猜测；流程截止时间不能当作正文付款或交付期限<br>5. 仅问流程状态时不下载正文、不要求文件条款或原文 |
 | query-cross-file | 1. 围绕同一具体问题核对多个文件中的事实：分别取得各文件正文，先列各自事实再核对币种、税费、适用版本等口径<br>2. 存在冲突时说明冲突，不擅自认定主合同或「修订版」自动优先<br>3. 缺少必要对照来源时不给完整的一致或不一致结论，只回答已有依据支持的部分<br>4. 完整版本差异识别由 [比对场景](04-compare.md) 承接，不在问答中做全文比对 |
 | query-followup | 1. 同一文件／流程的连续追问沿用本次已读取证据；「第一个」「刚才那份」能唯一对应当前对象时直接复用，不重选文件<br>2. 文件被替换、切换对象、账号或租户后，不沿用不属于新目标的正文或权限信息，重新读取并复核相关依据<br>3. 流程动态信息每次重新获取，不缓存旧状态<br>4. 不增加立场、回答模式、详细程度、开始确认或答后推荐卡片 |
 

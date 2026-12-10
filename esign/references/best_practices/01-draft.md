@@ -1,14 +1,14 @@
 # 起草场景
 
-> 能力入口见 [起草能力](../products/draft.md)。本文件是场景 recipe 表 + 深挖小节；通用规范（并行、翻页、ID 传递）见 [_common/conventions.md](_common/conventions.md)。recipe 为推荐组合（不吻合时可自行组合）；具体判断、边界与输出仍以能力主体及其引用规则为准。
+> 下表列出常见场景和推荐步骤。按[起草能力](../products/draft.md)的要求，结合当前任务选用。并行处理、分页和 ID 传递见[通用规范](_common/conventions.md)。
 
-| Recipe | 行动指南（推荐路线） |
+| 场景 | 推荐步骤 |
 |--------|-------------------|
-| draft-from-zero | 1. 从用户输入提取文种、交易事项、各方角色、主体类型、立场与事实，不重复已给信息<br>2. 读 [信息收集规则](../products/draft/intake-common.md) + [起草边界](../products/draft/drafting-boundaries.md)；合同／协议另读 [合同质量框架](../products/draft/contract-quality-framework.md)，类型不 match 或需通用机制读 [通用条款](../products/draft/common-clauses.md)<br>3. 按 [提问与答案处理规则](../_common/question-rules.md) 扫描全部必要缺口，独立问题合批；立场未明确必须确认<br>4. 内部质量检查（付款／交付／验收／整改／返还／救济闭环）后直接输出完整 Markdown 正文，不问「是否开始」<br>5. 正文后邀请修改，并从真实缺失项中选 2～4 个引导补充（详见下方「草稿后引导」） |
+| draft-from-zero | 1. 从用户输入提取文种、交易事项、各方角色、主体类型、立场与事实，不重复已给信息<br>2. 读 [信息收集规则](../products/draft/intake-common.md) + [起草边界](../products/draft/drafting-boundaries.md)；合同／协议另读 [合同质量框架](../products/draft/contract-quality-framework.md)，需要补充通用履行机制时，查阅[通用条款](../products/draft/common-clauses.md)<br>3. 按 [提问与答案处理规则](../_common/question-rules.md) 扫描全部必要缺口，独立问题合批；立场未明确必须确认<br>4. 内部质量检查（付款／交付／验收／整改／返还／救济闭环）后直接输出完整 Markdown 正文，不问「是否开始」<br>5. 正文后邀请修改，只询问本轮仍需补充的重要事实 |
 | draft-from-source | 1. 取得完整底稿（上传文件或明确正文），未提供时只引导上传并等待<br>2. 按 [底稿起草规则](../products/draft/source-based-drafting.md) 选择保真修改／底稿优先／结构参考／重写优化（详见下方「底稿四选一」）<br>3. 读取角色与已有事实，再按 draft-from-zero 第 3～5 步走 |
 | draft-revise | 1. 只改指定部分及必要联动，合并保存为完整当前稿<br>2. 用户尚未确认生成正式文件时，只展示修改后的完整段落／条款，保留原编号或位置标识<br>3. 多处联动时一并展示受影响条款并简短说明关联；全文重写或用户要求完整正文时展示最新全文（详见下方「正文讨论阶段 vs 正式文件阶段」） |
 | draft-to-pdf | 1. 用户确认生成正式文件后，按 [执行规则](../products/draft/execution.md) 以当前正文生成自包含 python-docx 脚本<br>2. `esign document finalize-draft-contract --script '<本次生成脚本的真实路径>'`<br>3. 核对进程成功、业务 `code == "0"`、`data.url` 为真实可访问 PDF 才交付；保存 `data.fileKey`、`data.fileName`、`data.url` 与当前版本关联（失败兜底见下方「PDF 生成失败兜底与回读校验」） |
-| draft-to-sign | 1. 准备签署时每轮 3—5 项补齐核心必要事实，常规机制自动补全<br>2. 待补充项全部消除后重新生成当前 PDF 并交付<br>3. 用户后续明确确认该 PDF 并要求发起，才转入 [发起与管理场景](06-manage.md)，移交真实文件与平台引用，不重复上传 |
+| draft-to-sign | 1. 准备签署时按[交付规则](../products/draft/delivery-rules.md)分轮补齐必要内容，包括先前要求暂留的条件<br>2. 待补充项全部消除后重新生成当前 PDF 并交付<br>3. 用户后续明确确认该 PDF 并要求发起，才转入 [发起与管理场景](06-manage.md)，移交真实文件与平台引用，不重复上传 |
 | draft-read-body | 1. 本地文件：`esign document extract-contract-body --file '<文件的真实可访问路径>'`<br>2. 已选平台文件：`esign document extract-contract-body --file-key '<真实fileKey>'`<br>3. 两种方式择一，不重复调用；核对 `code == "0"` 且 `data.content` 非空<br>4. 成功仍需核对缺页、截断、表格关系与关键数字 |
 
 ## 保真修改 vs 重写
@@ -47,7 +47,7 @@
 
 - 保真局部修改、以及用户确认生成正式文件前对当前稿的局部修改，默认只展示修改后的完整段落／条款及编号位置；必要联动段落一并展示并简述关联，不重复输出未修改全文。
 - 全文重写、结构大幅调整或用户要求完整文档时，展示合并后的最新全文。内部始终将修改合并保存为完整当前稿；展示局部内容不表示后续只生成这些片段。
-- 草稿后简短说明实质修改并邀请继续修改；从真实缺失的核心事实中选 2～4 项引导补充，不默认枚举全部、不凑数；不把邮箱、联系电话、联系人、签署地点等未被要求的可选字段列为待补充。合同签署区只保留空白字段 `签署日期：`。
+- 初稿后的补充提示遵循[缺失信息](../products/draft/drafting-boundaries.md#缺失信息)。用户只改某一条时，追问限于会影响该条及必要联动的信息。合同签署区只保留空白字段 `签署日期：`。
 
 ## 关键区分
 

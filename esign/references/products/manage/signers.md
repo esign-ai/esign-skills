@@ -11,8 +11,8 @@
 
 | 类型 | 最少必要信息 |
 | --- | --- |
-| 企业 | `type=enterprise`、企业名称`name`、签署联系人`contactName`、`phone`或`email`至少一个 |
-| 个人 | `type=individual`、自然人姓名`name`、`phone`或`email`至少一个 |
+| 企业 | `participantSubjectType=1`、企业全称`name`、签署联系人`contactName`、`contact`（手机号或邮箱）、`signRequirements`（签章方式，企业必填，如 `[1]` 企业章；缺省提交会被服务端以「企业参与方至少选择一种签章方式」拒绝） |
+| 个人 | `participantSubjectType=0`、自然人姓名`name`、`contact`（手机号或邮箱） |
 
 类型不明不同时套两套字段；发送主体不自动加入签署名单。不可从企业名或平台账号猜联系人，不补造手机号或邮箱。不要求两种联系方式都填，已有一种可靠接收账号即可。格式检查不等于号码归属、实名认证或实际可送达已验证。
 

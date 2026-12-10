@@ -24,13 +24,13 @@
 
 - `conclusion`只写1—2句直接结论，最多180字；不在一段中堆保护条款、风险清单和缺材料说明。可选`highlights`最多3条、每条最多70字，不需要时为空。详细事实、依据及建议保留在问题项，不能为了压缩结论删去重大问题。风险数量由脚本统计，不在结论里重复手填。
 - 每项`title`最多36字，使用可区分的短标题，如“付款起算早于续约期”；完整解释写进影响和建议。
-- `risks`可为空，不凑风险。`level`为高／中／低；`quote`须匹配原文；缺失条款没有引文时`quote`为空，`missing_basis`写核对相关条款与交叉引用后的具体缺失依据，不编造“原文未约定”作引文。有引文时`missing_basis`为空。脚本不能证明缺失判断或法律结论正确，仍须按审查规则复核。
+- `risks`可为空，不凑风险。`level`为高／中／低；`quote`须匹配原文；缺失条款没有引文时`quote`为空，`missing_basis`写核对相关条款与交叉引用后的具体缺失依据，不编造“原文未约定”作引文。缺失条款的`location`填实际核对过的查找范围（如“全文”“第X章”），脚本要求该字段非空。有引文时`missing_basis`为空。脚本不能证明缺失判断或法律结论正确，仍须按审查规则复核。
 - `replacement`仅有必要时填写建议条款，不改源文件。
 - `wording`每项为`location`、`quote`、`suggestion`，仅实际文字问题；`questions`每项为`question`、`impact`，仅影响判断的真实未知事实，不重复计入风险。与某项已识别问题相关时增加可选`risk_id`，取该问题的真实ID，提示随该问题展示且不在末尾重复。无法关联已识别问题时不填写`risk_id`，在末尾待确认事项中简短说明具体条款、影响与所需补充；不要为了挂提示而制造风险项。
 - `limitations`保留为兼容字段，生成新数据时置空；材料模糊、缺页等具体影响写进`questions`并优先关联相关问题，不再在报告开头堆材料提示。不写固定范围、阶段、已读页数或技术说明。数量从实际条目算，不手填数量，不虚构原文位置。
 
-```bash
-python3 '<本技能目录>/scripts/render_contract_report.py' --kind review --input-file '<本轮review_payload.json>' --source-text '<本轮source.txt>' --output-dir '<本轮报告目录>'
+```text
+<Python解释器> '<本技能目录>/scripts/render_contract_report.py' --kind review --input-file '<本轮review_payload.json>' --source-text '<本轮source.txt>' --output-dir '<本轮报告目录>'
 ```
 
 命名自动为`合同审查报告-合同文件名称（去扩展名）-审查日期.html`，默认取本次本地日期；显式`--date`只能填真实审查日期YYYY-MM-DD。非法字符替换、超长文件名截短，同名同日新子目录保留原报告；原文件名在正文保留。仅退出成功且返回的`file`真实可访问才交付，用户看到的名称和实际文件名一致。

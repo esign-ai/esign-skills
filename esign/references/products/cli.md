@@ -1,6 +1,6 @@
 # 基础 CLI 能力
 
-**适用范围**：e签宝 CLI 基础入口。适用于登录认证、租户切换、CLI 更新等通用操作。优先使用本地 `esign` 命令完成，不要绕过 CLI 直接拼接口。
+处理 e签宝 CLI 的登录认证、租户切换、更新，以及当前安装包公开提供的通用 API 操作。
 
 本能力是 `esign` 命令的基础入口，主要覆盖三类高频操作：
 
@@ -8,14 +8,14 @@
 2. 租户切换与管理
 3. CLI 更新与版本检查
 
-如果用户的问题属于这三类，优先使用本能力，再决定是否进入更细的业务工作流。
+用户明确要求检索 API、查看接口定义或调用 API 时，先查看 `esign --help`。若列出 `api` 命令组，按组和子命令帮助确定操作与参数。当前入口未提供该命令组时说明能力范围。发起合同、审批等业务请求直接走包内对应流程，保留各自的授权和确认要求。
 
 ## 使用原则
 
 - 统一使用本地 `esign` 命令执行，不要直接调用后端接口替代 CLI。
 - 真正有副作用的命令执行前，参数必须来自用户输入、CLI 输出或本地可验证结果，不要编造。
 - 只想检查版本或更新状态时，优先用只读命令，不要默认执行升级。
-- 如果 CLI 明确提示未安装，再走安装脚本；安装完成后先确认版本和登录状态。
+- 若当前环境缺少 CLI，按[CLI 检测与安装](../_common/cli-bootstrap.md)安装并验证，再按任务需要检查登录状态。
 
 ## 环境选择规则
 
@@ -29,13 +29,12 @@
 
 e签宝 CLI 常用认证命令：
 
-```bash
+```text
 esign auth login
 esign auth login --sandbox
 esign auth login url --no-browser
 esign auth login code --code <auth-code>
 esign auth status
-esign auth status --json
 esign auth switch
 esign auth switch --sandbox
 esign auth logout
@@ -46,30 +45,28 @@ esign auth tenant set <tenant-id>
 
 使用建议：
 
-- 未实名后的恢复流程优先级最高：如果上一轮 CLI 输出过“当前登录人未完成实名认证，请打开以下链接完成认证:”或“当前主体未完成实名认证，请打开以下链接完成认证:”，且用户随后回复“已实名”“已完成实名”“认证完成”“继续”等，不要执行 `esign auth login`、`esign auth login url` 或 `esign auth login code`，也不要要求用户重新授权。此时 token 可能已经保存但当前企业未设置，应直接执行 `esign auth tenant list`，再根据列表引导或执行 `esign auth tenant set <tenant-id>`；只有 `tenant list` 明确返回未登录或登录过期时，才重新走登录。
-- 用户只说“登录”“检查登录态”时，先执行 `esign auth status --json`，读取 `logged_in` 字段：`true` 表示当前环境已登录，`false` 才需要走登录流程。
-- 需要展示给用户看时，可执行 `esign auth status` 获取人类可读文本；两种输出共享同一登录态判定。
-- 未登录或登录过期时，按上面的环境选择规则登录：默认正式环境使用 `esign auth login`，已选择沙箱则使用 `esign auth login --sandbox`（不要加 `--no-browser`）。CLI 会自动打开浏览器，用户完成授权后会自动完成登录，无需复制或手动输入 code。
-- 只有不能拉起浏览器时，才走分步登录；两步必须使用同一环境。正式环境示例：
+- CLI 要求实名时，将返回的认证入口提供给用户。用户完成实名后继续企业业务时，先执行 `esign auth tenant list`，按[实名后的企业身份](../_common/login.md#实名后的企业身份)核实沿用或设置目标企业，再恢复原业务。
+- 用户只说“登录”“检查登录态”时，用 `esign auth status` 核对当前环境、该环境的登录标记和当前企业。只有当前环境明确未登录或已过期才进入登录流程。
+- 未登录或登录过期时，沿用已选环境。允许自动打开授权页且有交互式浏览器时，可用 `esign auth login` 一键登录。用户要求不自动打开页面，或运行环境无法打开页面时，按[分步授权](../_common/login.md#检查与分步授权)取得链接，由用户完成授权。
+- 分步授权的两条命令使用同一业务环境。
 
-```bash
+```text
 esign auth login url --no-browser
 esign auth login code --code <auth-code>
 ```
 
 - 已明确选择沙箱时，一键登录或分步登录的 `url`、`code` 两步均加 `--sandbox`；不要在失败后改变环境参数。
 - 用户要切换当前企业时，先用 `esign auth tenant list` 查看可用企业，再用 `esign auth tenant set <tenant-id>` 切换。
-- 如果 CLI 输出“当前登录人未完成实名认证，请打开以下链接完成认证:”或“当前主体未完成实名认证，请打开以下链接完成认证:”，直接把该 URL 提供给用户；说明当前登录/租户切换未完成，token 可能已保存，但当前企业尚未设置，需要先打开链接完成实名认证。
-- 如果用户在未实名流程后回复“已实名”“已完成实名”“认证完成”“继续”等，不要直接继续原业务命令；按上面的未实名恢复流程先完成当前企业设置，成功后再继续原本的业务命令。
-- 用户明确要求“退出登录”“清除登录态”“退出所有环境”“清除全部登录态”时，执行 `esign auth logout --all`；把 `--all` 作为默认登出方式。
-- 用户明确要求“登出当前环境”时，执行 `esign auth logout`。
+- 用户要求"退出登录""清除登录态"等**范围不明**的表述时，先确认范围：仅当前环境，还是所有已登录环境；不默认 `--all`。
+- 用户明确要求"退出所有环境""清除全部登录态"时，按[危险操作确认](../../SKILL.md#危险操作确认)说明退出范围并取得同意后，执行 `esign auth logout --all`。
+- 用户明确要求"登出当前环境"时，执行 `esign auth logout`。
 - 用户只是想确认是否已登录时，只执行 `esign auth status`，不要顺手登出。
 
 ## 2. CLI 更新与版本
 
 版本和更新相关命令：
 
-```bash
+```text
 esign --version
 esign -v
 esign update check
@@ -80,30 +77,19 @@ esign update
 
 - 只看当前版本：`esign --version`
 - 只检查是否有更新：`esign update check`
-- 用户明确要求升级，或 CLI 输出要求升级时，再执行：`esign update`
+- 会话版本预检发现更新（直接执行，见 [SKILL.md 命令发现](../../SKILL.md#命令发现)）、用户明确要求升级，或 CLI 输出要求升级时，执行：`esign update`
 
-不要把 `esign update` 当成默认前置步骤。只有用户明确要求更新，或者排障时确实需要升级，才执行升级命令。
+`esign update` 不是每个命令的默认前置步骤。升级在两种情况执行：本会话首次使用 CLI 前的版本预检（见 [SKILL.md 命令发现](../../SKILL.md#命令发现)，有更新且用户未禁止时直接升级），以及用户明确要求或命令缺失排障时。
 
 ## CLI 不可用时
 
-如果本机没有 `esign` 命令，可先执行安装命令：
-
-```bash
-`npm install -g @esign-ai/esign-cli`
-```
-
-安装后建议先执行：
-
-```bash
-esign --version
-esign auth status
-```
+短命令不可用时按[CLI 检测与安装](../_common/cli-bootstrap.md)查找已安装入口。确认缺失才安装，验证后继续原任务。
 
 ## 决策顺序
 
 遇到 e签宝 CLI 相关问题时，优先按下面顺序处理：
 
-1. 先判断是“登录登出 / 更新”哪一类问题
+1. 区分登录认证、切换企业、更新 CLI 或通用 API 请求
 2. 先用只读命令确认状态
 3. 需要变更状态时再执行有副作用命令
 4. 如果仍不够，再进入包内更具体的业务能力

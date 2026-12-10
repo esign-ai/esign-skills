@@ -12,6 +12,11 @@ import re
 import sys
 import tempfile
 
+if hasattr(sys.stdout, "reconfigure"):
+    sys.stdout.reconfigure(encoding="utf-8")
+if hasattr(sys.stderr, "reconfigure"):
+    sys.stderr.reconfigure(encoding="utf-8")
+
 CLASSES = {'material': '实质变更', 'non_material': '非实质变更', 'uncertain': '不确定'}
 OPERATIONS = {'add': '新增', 'delete': '删除', 'modify': '修改', 'replace': '替换'}
 

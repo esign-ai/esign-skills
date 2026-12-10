@@ -8,17 +8,17 @@
 
 只使用用户上传或明确选定的底稿文件、当前明确粘贴的正文。没有文件时引导上传，不自行搜索其他文件；粘贴正文直接使用。普通从零起草不要求连接或上传平台。
 
-用户明确指定平台文件时，按实际可用的文件列表和获取能力取得选定文件或真实 fileKey；不根据文件名猜标识。多个目标无法确定时只确认具体文件，不扩展检索，不要求用户提供内部 ID。独立附件不纳入本期联合处理。
+用户明确指定平台文件时，按实际可用的文件列表和获取能力取得选定文件或真实 fileKey；不根据文件名猜标识。多个目标无法确定时只确认具体文件，不扩展检索，不要求用户提供内部 ID。独立附件不纳入联合处理。
 
-本地文件使用：
+用户要求不上传时，按[文档处理规则](../../_common/document-processing.md)在本地读取原件。其余本地底稿的默认入口为
 
-```bash
+```text
 esign document extract-contract-body --file '<文件的真实可访问路径>'
 ```
 
 已选平台文件且取得真实 fileKey 时使用：
 
-```bash
+```text
 esign document extract-contract-body --file-key '<真实fileKey>'
 ```
 
@@ -32,7 +32,7 @@ esign document extract-contract-body --file-key '<真实fileKey>'
 
 统一使用：
 
-```bash
+```text
 esign document finalize-draft-contract --script '<本次生成脚本的真实路径>'
 ```
 

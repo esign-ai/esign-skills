@@ -81,14 +81,10 @@
 
 ## 命令和错误
 
-在技能目录执行：
+使用当前环境可用的 Python 解释器和本次任务的实际路径运行校验。
 
-```bash
-python3 scripts/validate_compare_result.py \
-  --input-file assets/example_result.json \
-  --base-text-file assets/example_base.txt \
-  --compare-text-file assets/example_compare.txt \
-  --output-json '/本次工作目录/compare_result.json'
+```text
+<Python解释器> '<本技能目录>/scripts/validate_compare_result.py' --input-file '<本轮compare_payload.json>' --base-text-file '<本轮base.txt>' --compare-text-file '<本轮compare.txt>' --output-json '<本轮compare_result.json>'
 ```
 
 成功退出码为 0，stdout 输出完整已校验 JSON；指定的文件同时写入。失败退出码非 0，错误信息在 stderr；不能发布本轮旧输出。每次使用独立目录，退出失败时忽略可能残留或只完成部分写入的文件。
@@ -97,6 +93,6 @@ python3 scripts/validate_compare_result.py \
 
 ## 结果展示顺序
 
-完整结果先展示按合同顺序排列的全部差异明细，再按影响分类总结。新增或删除只展示有内容的一侧；空分类和空待确认模块不显示。`coverage`、证据指纹、分类依据在内部保留；实际影响结论的读取缺口才显示，不输出固定范围或技术声明。
+差异明细按合同顺序排列，再按影响分类总结；对话与报告的交付形态按[结果交付规则](result-delivery.md)执行（默认生成报告，对话给简明清单）。新增或删除只展示有内容的一侧；空分类和空待确认模块不显示。`coverage`、证据指纹、分类依据在内部保留；实际影响结论的读取缺口才显示，不输出固定范围或技术声明。
 
 只要总结时只给必要结论，不输出完整明细。是否生成文件由[结果交付规则](result-delivery.md)决定；不要将脚本兼容的Markdown输出选项当作当前平台的交付要求或默认入口。

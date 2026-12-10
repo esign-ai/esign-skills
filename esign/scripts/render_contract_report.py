@@ -11,9 +11,14 @@ from pathlib import Path
 import re
 import sys
 
+if hasattr(sys.stdout, "reconfigure"):
+    sys.stdout.reconfigure(encoding="utf-8")
+if hasattr(sys.stderr, "reconfigure"):
+    sys.stderr.reconfigure(encoding="utf-8")
+
 CSS = '''
 :root{color-scheme:light;--ink:#172a38;--muted:#526675;--line:#dce5e9;--accent:#166761}
-*{box-sizing:border-box}body{margin:0;background:#f2f5f6;color:var(--ink);font:16px/1.7 system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+*{box-sizing:border-box}body{margin:0;background:#f2f5f6;color:var(--ink);font:16px/1.7 system-ui,sans-serif}
 main{max-width:1200px;margin:32px auto;padding:36px;background:white;border:1px solid var(--line);border-radius:16px}
 h1{font-size:30px;margin:0 0 18px}h2{font-size:23px;margin:32px 0 16px}h3{font-size:19px;margin:0 0 10px}h4{font-size:15px;margin:0 0 8px;color:var(--muted)}
 p{margin:8px 0;white-space:pre-wrap;overflow-wrap:anywhere}a{color:var(--accent);overflow-wrap:anywhere}a:focus-visible{outline:3px solid #ddac42;outline-offset:3px}
@@ -274,8 +279,13 @@ def main():
         if args.kind=='compare':
             if not args.compare_text: raise ValueError('比对需要第二份正文')
             validator=Path(args.validator) if args.validator else Path(__file__).with_name('validate_compare_result.py')
-            spec=importlib.util.spec_from_file_location('contract_compare_validator',validator)
-            module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
+            # 动态加载同目录校验脚本前禁写字节码，避免在 skill 包内生成 __pycache__
+            saved_flag=sys.dont_write_bytecode; sys.dont_write_bytecode=True
+            try:
+                spec=importlib.util.spec_from_file_location('contract_compare_validator',validator)
+                module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
+            finally:
+                sys.dont_write_bytecode=saved_flag
             data=module.validate(data,source,Path(args.compare_text).read_text(encoding='utf-8-sig'))
             view=None
             if args.presentation_file:
